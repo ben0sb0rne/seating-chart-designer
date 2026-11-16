@@ -3,7 +3,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import type Konva from "konva";
 import RoomStage from "@/components/canvas/RoomStage";
 import { exportStageAsPng, renderStageToPngDataUrl } from "@/lib/exportPng";
-import { rotatedItemAABB, unionAABB } from "@/lib/geometry";
 import type { Arrangement, ClassRoom, Room, SeatId, StudentId } from "@/types";
 import Icon from "@/components/Icon";
 
@@ -100,16 +99,16 @@ export default function ExportDialog({ open, onOpenChange, klass, room, assignme
       hideFrontRowMarkers: !showFrontRowMarkers,
       pixelRatio: QUALITY_PIXEL_RATIO[quality],
     });
-    // Pick page orientation that best fits the chart's actual rendered
-    // shape (room + items, including outward door arcs). Landscape if it's
-    // wider than tall, portrait otherwise. Keeping margin: 0 strips the
-    // browser's default URL/date/page-number headers + footers.
-    const fit = computeFitBounds(room);
-    // A 90/270 view rotation swaps the chart's effective width/height.
-    const rotated = rotation === 90 || rotation === 270;
-    const fitW = rotated ? fit.height : fit.width;
-    const fitH = rotated ? fit.width : fit.height;
-    const orientation = fitW >= fitH ? "landscape" : "portrait";
+    // Pick page orientation from the shape of the PNG we're actually
+    // printing, not from the room's dimensions. The preview stage always
+    // fits the whole chart into its own box, so the image's aspect is the
+    // stage's aspect no matter how big or oddly shaped the room is —
+    // orienting the page by the room sent a wide image to a portrait page
+    // (tiny chart) or a slightly-tall image to a landscape one (chart
+    // spilling onto a second page). Keeping margin: 0 strips the browser's
+    // default URL/date/page-number headers + footers.
+    const orientation =
+      stageRef.current.width() >= stageRef.current.height() ? "landscape" : "portrait";
     const w = window.open("", "_blank", "width=900,height=700");
     if (!w) {
       setPrintError(
@@ -124,12 +123,20 @@ export default function ExportDialog({ open, onOpenChange, klass, room, assignme
       `<!doctype html><html><head><title>${titleSafe}</title>` +
         `<style>` +
         `@page { size: ${orientation}; margin: 0; }` +
-        `html, body { margin: 0; height: 100%; background: #fff; }` +
+        `html, body { margin: 0; padding: 0; height: 100%; background: #fff; }` +
         `body { display: flex; align-items: center; justify-content: center; }` +
-        `img { max-width: 100%; max-height: 100%; object-fit: contain; }` +
-        `@media print { html, body { background: #fff; } }` +
+        `img { display: block; width: auto; height: auto;` +
+        ` max-width: 100%; max-height: 100%; object-fit: contain; }` +
+        // A percentage height on <body> doesn't reliably resolve against the
+        // page box when printing; where it collapses, `max-height: 100%`
+        // stops constraining anything and a tall chart runs off the bottom
+        // of the sheet. vh resolves against the page area itself, so this
+        // backstop keeps the chart on one page at any room size.
+        `@media print { img { max-height: 100vh; } }` +
         `</style>` +
-        `</head><body><img src="${dataUrl}" onload="window.focus();window.print();"/></body></html>`,
+        `</head><body>` +
+        `<img src="${dataUrl}" onload="window.focus();window.print();"/>` +
+        `</body></html>`,
     );
     w.document.close();
   }
@@ -319,15 +326,6 @@ export default function ExportDialog({ open, onOpenChange, klass, room, assignme
       </Dialog.Portal>
     </Dialog.Root>
   );
-}
-
-/** Compute the room+items camera frame that the preview uses, so the print
- *  page orientation can be picked from the same shape the user sees. */
-function computeFitBounds(room: Room): { width: number; height: number } {
-  let union = { x: 0, y: 0, width: room.width, height: room.height };
-  for (const d of room.desks) union = unionAABB(union, rotatedItemAABB(d));
-  for (const f of room.furniture ?? []) union = unionAABB(union, rotatedItemAABB(f));
-  return { width: union.width, height: union.height };
 }
 
 interface SegmentedProps {
