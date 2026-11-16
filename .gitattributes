@@ -1,0 +1,6 @@
+# Line endings. The repo is edited from a Windows machine and a Mac that
+# share the folder through OneDrive; without this, every sync flipped the
+# whole tree between CRLF and LF and `git status` showed 100 modified files
+# that contained no actual change. Normalize to LF in the repo and on
+# checkout, so neither machine's editor can churn the tree again.
+* text=auto eol=lf

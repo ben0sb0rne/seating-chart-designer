@@ -1,0 +1,35 @@
+/* Pull in the suite-wide design tokens. Must come before @tailwind directives
+   per CSS @import rules. */
+@import '../../shared/desk.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root { height: 100%; }
+  /* body font/color/background are owned by ../../shared/desk.css */
+  button, input, select, textarea, optgroup { font-family: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition select-none; }
+  /* Primary CTA — same cream/ink material as the secondary, with a heavier
+     border, bolder text, and a stronger lift on hover. Per CLAUDE.md: accent
+     blue is for accent only (focus rings, links), never solid CTA fills. */
+  .btn-primary { @apply btn bg-paper text-ink border-2 border-ink/70 font-semibold shadow-paper hover:bg-ink/5 hover:shadow-lift focus:outline-none focus:ring-2 focus:ring-accent-blue/40 disabled:opacity-50 disabled:cursor-not-allowed; }
+  /* Secondary actions: cream surface, ink border, subtle lift. Sits on the
+     cream body without becoming a bright-white tile. */
+  .btn-secondary { @apply btn bg-paper text-ink border border-ink/20 shadow-sm hover:bg-ink/5 focus:outline-none focus:ring-2 focus:ring-accent-blue/30 disabled:opacity-50 disabled:cursor-not-allowed; }
+  /* Danger stays red — semantic, not theme-able. */
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .input { @apply w-full rounded-md border border-ink/20 bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent-blue/30; }
+  .label { @apply block text-xs font-semibold uppercase tracking-wide text-ink-muted; }
+  .card { @apply rounded-md border border-ink/15 bg-paper shadow-sm; }
+  /* Class-editor sub-nav (Roster / Room / History) — pill bar that sits in
+     the topstrip alongside the breadcrumb. */
+  .seating-tabs { @apply flex items-center gap-0.5 rounded-md bg-ink/5 p-0.5; }
+  .seating-tabs a { @apply rounded px-2.5 py-1 text-xs font-medium transition text-ink-muted hover:text-ink no-underline; }
+  .seating-tabs a.is-active { @apply bg-paper text-ink shadow-sm; }
+}

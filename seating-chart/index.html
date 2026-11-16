@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Apply theme synchronously before any styles paint, to avoid a light->dark flash. -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('seating-chart:v1');
+          if (!raw) return;
+          var t = JSON.parse(raw);
+          t = t && t.preferences && t.preferences.theme;
+          if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
+    <!-- SITE-NAME: placeholder until the site is named. -->
+    <title>Seating Chart Designer</title>
+  </head>
+  <body class="text-ink antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

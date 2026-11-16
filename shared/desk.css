@@ -1,0 +1,1081 @@
+/* =============================================================
+   THE TEACHER'S DESK — design system
+   Single source of truth for all visual styling.
+
+   Conventions:
+   - Color tokens are space-separated RGB channels (no `rgb()` wrapper)
+     so Tailwind opacity modifiers work: rgb(var(--token) / <alpha>).
+   - Reference colors via rgb(var(--token)) for opaque, or
+     rgb(var(--token) / 0.5) for transparent.
+   - Hex literals only for semantically-meaningful colors that shouldn't
+     theme (e.g. functional canvas chrome). Document the reason inline.
+
+   Aesthetic:
+   - Riso-print / public-domain-engraving / teacher's desk diorama.
+   - Restrained, slightly imperfect, hand-touched.
+   - Heavy slab-serif type, lots of cream, blue used as accent only.
+   - No rounded corners > 6px. No pastels. No emoji. No SaaS gradients.
+   ============================================================= */
+
+:root {
+  /* -- Color tokens (channel form: R G B) -- */
+  --desk-wood:        189 144  96;   /* #BD9060  honey oak background */
+  --desk-wood-dark:   140 104  64;   /* #8C6840  vignette / shadow areas */
+  --paper-cream:      248 238 214;   /* #F8EED6  cards, prints, the tools */
+  --paper-edge:        26  22  20;   /* #1A1614  ink, primary text */
+  --accent-blue:       30  91 255;   /* #1E5BFF  the one accent, used sparingly */
+  --accent-yellow:    255 224  58;   /* #FFE03A  sticky notes */
+  /* -- paper-on-wood: light cream that does NOT theme. Use for text that
+     sits on .wood-bg (which stays brown-ish in both modes). The themed
+     --paper-cream goes dark in dark mode and would lose contrast against
+     dark walnut wood; --paper-on-wood stays light to preserve readability. -- */
+  --paper-on-wood:    248 238 214;   /* #F8EED6  always-light cream */
+
+  /* -- Composed values -- */
+  --ink-muted:        rgb(var(--paper-edge) / 0.65);
+  --paper-edge-soft:  rgb(var(--paper-edge) / 0.12);
+
+  /* -- Typography --
+     The brief calls for "slab serif headings, sans body". Slab carries
+     the museum / 1970s character on headlines and decorative single-
+     glyph surfaces (column letters, ball numerals). Sans handles body
+     copy and form controls — its line box is tight and symmetric across
+     browsers, so single-line text reads visually centred without any
+     `text-box` polyfill (Firefox doesn't support that property yet). */
+  --font-slab: 'Rockwell', 'Roboto Slab', Georgia, serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --type-11: 11px;
+  --type-13: 13px;
+  --type-17: 17px;
+  --type-22: 22px;
+  --type-34: 34px;
+
+  /* -- Spacing scale -- */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 26px;
+  --space-6: 38px;
+  --space-7: 52px;
+
+  /* -- Misc -- */
+  --radius:        6px;                              /* upper bound per aesthetic rule */
+  --radius-tight:  3px;
+  --shadow-paper:  0 2px 8px rgb(26 22 20 / 0.18);
+  --shadow-lift:   0 6px 18px rgb(26 22 20 / 0.22);
+}
+
+/* =============================================================
+   DARK MODE
+   "The teacher's desk at night under a dim lamp."
+
+   Tokens flip under either:
+   - prefers-color-scheme: dark (system pref) — UNLESS the user has
+     explicitly chosen light via [data-theme="light"]
+   - [data-theme="dark"] — explicit user choice, always wins
+
+   --accent-blue and --accent-yellow stay the same in both modes; their
+   saturation reads cleanly on honey-oak and dark walnut alike. Shadows
+   need more opacity on dark surfaces to register.
+   ============================================================= */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk-wood:        42  33  24;   /* #2A2118 — dark walnut */
+    --desk-wood-dark:   24  19  14;   /* #18130E — vignette */
+    --paper-cream:      58  47  34;   /* #3A2F22 — dimmed paper card */
+    --paper-edge:      239 229 210;   /* #EFE5D2 — text */
+    --shadow-paper:  0 2px 8px rgb(0 0 0 / 0.55);
+    --shadow-lift:   0 6px 18px rgb(0 0 0 / 0.65);
+  }
+}
+
+[data-theme="dark"] {
+  --desk-wood:        42  33  24;
+  --desk-wood-dark:   24  19  14;
+  --paper-cream:      58  47  34;
+  --paper-edge:      239 229 210;
+  --shadow-paper:  0 2px 8px rgb(0 0 0 / 0.55);
+  --shadow-lift:   0 6px 18px rgb(0 0 0 / 0.65);
+}
+
+/* =============================================================
+   BASE TYPOGRAPHY & PAGE
+   ============================================================= */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  /* Body content uses sans per the brief ("slab serif headings, sans
+     body"). Tighter, more symmetric line box than slab — single-line
+     text inside form controls visually centres in every browser
+     (no `text-box` dependency). Slab is an explicit opt-in on
+     headings and decorative single-glyph surfaces. */
+  font-family: var(--font-sans);
+  font-size: var(--type-17);
+  font-weight: 400;
+  line-height: 1.45;
+  color: rgb(var(--paper-edge));
+  background: rgb(var(--paper-cream));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-slab);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 var(--space-3);
+  letter-spacing: -0.005em;
+}
+
+h1 { font-size: var(--type-34); }
+h2 { font-size: var(--type-22); }
+h3 { font-size: var(--type-17); }
+
+p { margin: 0 0 var(--space-3); }
+
+a {
+  color: rgb(var(--accent-blue));
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+a:hover { text-decoration-thickness: 2px; }
+
+::selection {
+  background: rgb(var(--accent-blue) / 0.22);
+  color: rgb(var(--paper-edge));
+}
+
+/* =============================================================
+   .wood-bg — the desk surface
+   Subtle vignette + a faint horizontal grain to suggest oak.
+
+   Note: this class only sets background. Default text color stays
+   whatever the consumer chooses — that lets us extend wood-bg under
+   tool pages (where panels have ink-on-cream text) without forcing
+   cream text on every descendant. Pages that want cream text on
+   wood (the homepage hero) set color explicitly on their own elements.
+   ============================================================= */
+
+.wood-bg {
+  background-color: rgb(var(--desk-wood));
+  background-image:
+    /* vignette darker at the corners */
+    radial-gradient(
+      ellipse at center,
+      rgb(var(--desk-wood)) 0%,
+      rgb(var(--desk-wood)) 70%,
+      rgb(var(--desk-wood-dark) / 0.55) 100%
+    ),
+    /* faint horizontal grain */
+    repeating-linear-gradient(
+      90deg,
+      rgb(var(--desk-wood-dark) / 0.0)   0px,
+      rgb(var(--desk-wood-dark) / 0.0)   3px,
+      rgb(var(--desk-wood-dark) / 0.06)  4px,
+      rgb(var(--desk-wood-dark) / 0.0)   5px,
+      rgb(var(--desk-wood-dark) / 0.0)   8px
+    );
+  background-blend-mode: multiply, normal;
+}
+
+/* =============================================================
+   .suite-topstrip — back-to-suite chrome at the top of every tool
+   A thin cream strip with the suite wordmark on the left and an
+   optional secondary slot on the right. Sits on the wood-bg.
+
+   Use:
+     <div class="suite-topstrip">
+       <a class="suite-wordmark" href="..">
+         <span aria-hidden="true">&larr;</span> The Teacher's Desk
+       </a>
+       <!-- optional right-side content -->
+     </div>
+   ============================================================= */
+
+.suite-topstrip {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  font-family: var(--font-slab);
+}
+
+/* Paper chip background only on "app" views — the screens where the
+   user is actively running the tool (caller, card-designer, wheel
+   spinner, seat editor). Toggled per-tool via body.app-view. */
+body.app-view .suite-topstrip {
+  background: rgb(var(--paper-cream));
+  border-bottom: 1px solid rgb(var(--paper-edge) / 0.18);
+  box-shadow: 0 1px 0 rgb(26 22 20 / 0.06);
+}
+
+.suite-topstrip-left,
+.suite-topstrip-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Every topstrip button / link is icon-only with a unified visual:
+   - Color follows the bar's surface — cream on the transparent home
+     strip (over the dark wood backdrop), ink-dark on the paper-cream
+     app-view bar. Full opacity in both cases.
+   - Hover is a subtle ink-tint background overlay; no opacity flicker,
+     no color shift. Same recipe on every clickable element. */
+.suite-topstrip button,
+.suite-topstrip-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: rgb(var(--paper-on-wood));
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--type-13);
+  text-decoration: none;
+  border-radius: var(--radius-tight);
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+body.app-view .suite-topstrip button,
+body.app-view .suite-topstrip-actions a { color: rgb(var(--paper-edge)); }
+
+.suite-topstrip button:hover,
+.suite-topstrip button:focus-visible,
+.suite-topstrip-actions a:hover,
+.suite-topstrip-actions a:focus-visible {
+  background: rgb(var(--paper-on-wood) / 0.18);
+  outline: none;
+}
+body.app-view .suite-topstrip button:hover,
+body.app-view .suite-topstrip button:focus-visible,
+body.app-view .suite-topstrip-actions a:hover,
+body.app-view .suite-topstrip-actions a:focus-visible {
+  background: rgb(var(--paper-edge) / 0.08);
+}
+
+.suite-topstrip button .icon,
+.suite-topstrip-actions a .icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Breadcrumb on the left side of the topstrip. The first item is the
+   wordmark (links to suite home); subsequent items navigate deeper into
+   the tool. The final item is plain text (current context). Color +
+   hover match the topstrip-action buttons. */
+.suite-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  /* Don't grow — a dedicated spacer pushes the utility actions to the far
+     right, so contextual nav (tabs) sits beside the breadcrumb. */
+  flex: 0 1 auto;
+}
+.suite-breadcrumb > a,
+.suite-breadcrumb > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-13);
+  color: rgb(var(--paper-on-wood));
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: var(--radius-tight);
+  padding: 4px 6px;
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+body.app-view .suite-breadcrumb > a,
+body.app-view .suite-breadcrumb > span { color: rgb(var(--paper-edge)); }
+
+/* Ancestor crumbs are LINKS and must read as links at rest — a soft
+   underline that firms up on hover. (Before this, the way back was
+   invisible until you happened to hover it.) The current level stays
+   plain bold text. */
+.suite-breadcrumb > a {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--paper-on-wood) / 0.35);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+body.app-view .suite-breadcrumb > a {
+  text-decoration-color: rgb(var(--paper-edge) / 0.3);
+}
+.suite-breadcrumb > a:hover,
+.suite-breadcrumb > a:focus-visible {
+  background: rgb(var(--paper-on-wood) / 0.18);
+  text-decoration-color: currentColor;
+  outline: none;
+}
+body.app-view .suite-breadcrumb > a:hover,
+body.app-view .suite-breadcrumb > a:focus-visible {
+  background: rgb(var(--paper-edge) / 0.08);
+  text-decoration-color: currentColor;
+}
+/* The wordmark is identity first, link second — no underline. */
+.suite-breadcrumb > a.crumb-home { text-decoration: none; }
+
+.suite-breadcrumb > span.is-current,
+.suite-breadcrumb > a.is-current {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+/* A crumb anchor wearing .is-current IS the current level — render it
+   as plain text (tools toggle the class as you drill/climb). */
+.suite-breadcrumb > a.is-current {
+  text-decoration: none;
+  cursor: default;
+  pointer-events: none;
+}
+/* Long class/set names never eat the bar — link or not. */
+.suite-breadcrumb > a:not(.crumb-home),
+.suite-breadcrumb > span {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Separator › between visible items. :not(:empty) skips the separator
+   before an item that exists in the DOM but has no text yet (e.g., a
+   fresh "New Set" before setName is populated) so no trailing › dangles. */
+.suite-breadcrumb > a + a:not(:empty)::before,
+.suite-breadcrumb > a + span:not(:empty)::before,
+.suite-breadcrumb > span + span:not(:empty)::before,
+.suite-breadcrumb > span + a:not(:empty)::before {
+  content: '\203A';        /* › */
+  margin-right: var(--space-2);
+  opacity: 0.5;
+  font-weight: 400;
+}
+
+.suite-breadcrumb .crumb-home {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.suite-topstrip-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.suite-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-13);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgb(var(--paper-edge));
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 2px 4px;
+  border-radius: var(--radius-tight);
+  transition: color 80ms ease, background 80ms ease;
+}
+
+.suite-wordmark:hover {
+  color: rgb(var(--accent-blue));
+  background: rgb(var(--paper-edge) / 0.04);
+  text-decoration: none;
+}
+
+.suite-wordmark:focus-visible {
+  outline: 2px solid rgb(var(--accent-blue) / 0.5);
+  outline-offset: 2px;
+}
+
+/* Subtle separator + tool-name label, displayed inline after the wordmark.
+   Doubles as the in-bar "All Classes" link when a tool needs to surface a
+   back-to-index affordance — see wheel/index.html and the seating chart's
+   AppShell. As an anchor it picks up cursor + hover styling below. */
+.suite-tool-name {
+  font-family: var(--font-slab);
+  font-size: var(--type-13);
+  color: var(--ink-muted);
+  border-left: 1px solid rgb(var(--paper-edge) / 0.18);
+  padding-left: var(--space-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+a.suite-tool-name {
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 80ms ease;
+}
+a.suite-tool-name:hover {
+  color: rgb(var(--accent-blue));
+  text-decoration: none;
+}
+a.suite-tool-name:focus-visible {
+  outline: 2px solid rgb(var(--accent-blue) / 0.5);
+  outline-offset: 2px;
+  border-radius: var(--radius-tight);
+}
+
+/* Cross-tool nav link in the topstrip right slot (e.g. "Rosters"). */
+.suite-topstrip-link {
+  font-family: var(--font-slab);
+  font-size: var(--type-11);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: var(--radius-tight);
+  transition: color 80ms ease, background 80ms ease;
+}
+.suite-topstrip-link:hover {
+  color: rgb(var(--paper-edge));
+  background: rgb(var(--paper-edge) / 0.05);
+  text-decoration: none;
+}
+.suite-topstrip-link.is-current {
+  color: rgb(var(--paper-edge));
+  background: rgb(var(--paper-edge) / 0.07);
+}
+
+@media (max-width: 480px) {
+  .suite-topstrip { padding: var(--space-2) var(--space-3); }
+  /* Hide the static tool-name label on phones to free horizontal space,
+     but keep anchor links (the "All Classes" back-affordance), which use
+     the same class for consistent styling but carry navigation. */
+  span.suite-tool-name { display: none; }
+}
+
+/* =============================================================
+   .settings-button — gear that opens the suite settings dialog.
+
+   Default placement is floating top-right (used by the suite homepage
+   index.html where there's no topstrip to land in). When the button
+   lives inside a .suite-topstrip-right slot — every tool — it lays
+   out in-flow so its position is consistent with the other in-bar
+   action buttons (Help, Fullscreen).
+   ============================================================= */
+
+.settings-button {
+  position: fixed;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 90;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--paper-cream));
+  color: rgb(var(--paper-edge));
+  border: 1px solid rgb(var(--paper-edge) / 0.2);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-paper);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 80ms ease, background 80ms ease;
+}
+.suite-topstrip .settings-button {
+  position: static;
+  top: auto;
+  right: auto;
+  z-index: auto;
+  /* In the topstrip, inherit the transparent icon-only recipe from
+     `.suite-topstrip button` above. Override the floating-button
+     chrome that the standalone .settings-button rule paints. */
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.settings-button:hover  { background: rgb(var(--paper-edge) / 0.05); }
+.settings-button:active { transform: translateY(1px); }
+.settings-button:focus-visible {
+  outline: 2px solid rgb(var(--accent-blue) / 0.5);
+  outline-offset: 2px;
+}
+.settings-button .settings-button-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* =============================================================
+   Suite overlay + panel — shared dialog chrome
+   Used by shared/settings.js and (in spirit) by tool-specific
+   dialog components in React. Same look across every screen.
+   ============================================================= */
+
+.suite-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: var(--space-4);
+}
+.suite-overlay[hidden] { display: none !important; }
+
+.suite-panel {
+  background: rgb(var(--paper-cream));
+  color: rgb(var(--paper-edge));
+  border-radius: var(--radius);
+  border: 1px solid rgb(var(--paper-edge) / 0.18);
+  box-shadow: var(--shadow-lift);
+  max-width: 520px;
+  width: 100%;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-slab);
+}
+.suite-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid rgb(var(--paper-edge) / 0.12);
+  flex-shrink: 0;
+}
+.suite-panel-header h2 {
+  margin: 0;
+  font-size: var(--type-13);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(var(--paper-edge));
+}
+.suite-panel-close {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink-muted);
+  border-radius: var(--radius-tight);
+  font-size: 18px;
+  line-height: 1;
+}
+.suite-panel-close:hover {
+  background: rgb(var(--paper-edge) / 0.06);
+  color: rgb(var(--paper-edge));
+}
+.suite-panel-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  overflow-y: auto;
+  flex: 1;
+}
+
+.suite-settings-section {
+  margin-bottom: var(--space-4);
+}
+.suite-settings-section:last-child { margin-bottom: 0; }
+.suite-settings-section h3 {
+  font-family: var(--font-slab);
+  font-size: var(--type-11);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  margin: 0 0 var(--space-2);
+}
+.suite-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+  font-size: var(--type-13);
+}
+.suite-settings-row:last-child { margin-bottom: 0; }
+
+/* Tabbed settings dialog — used when a tool registers a {tabs} config.
+   The strip sits above the panels; one panel is visible at a time. */
+.suite-tabbed-body { display: flex; flex-direction: column; gap: var(--space-3); }
+.suite-tabbed-tool {
+  font-family: var(--font-slab);
+  font-size: var(--type-11);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.suite-tab-strip {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid rgb(var(--paper-edge) / 0.2);
+  margin-bottom: var(--space-2);
+}
+.suite-tab-btn {
+  /* Tab strip is navigation chrome — body-content semantics. Sans gives
+     the single-line label a tight, symmetric line box. */
+  font-family: var(--font-sans);
+  font-size: var(--type-13);
+  font-weight: 700;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 14px;
+  margin-bottom: -1px;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 80ms ease, border-color 80ms ease;
+}
+.suite-tab-btn:hover { color: rgb(var(--paper-edge)); }
+.suite-tab-btn.is-active {
+  color: rgb(var(--paper-edge));
+  border-bottom-color: rgb(var(--paper-edge));
+}
+.suite-tab-panel[hidden] { display: none; }
+.suite-tab-panel > .suite-settings-section:first-child { margin-top: 0; }
+
+/* Segmented control (Auto / Light / Dark, etc.) */
+.suite-seg {
+  display: inline-flex;
+  border: 1px solid rgb(var(--paper-edge) / 0.2);
+  border-radius: var(--radius);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.suite-seg button {
+  /* Segmented controls (Auto/Light/Dark, Realistic/Simple, etc.) carry
+     body-content semantics — they're inline choices, not headings.
+     Sans gives the single-line UPPERCASE text a tight, symmetric line
+     box that visually centres inside the button across every browser
+     (slab's descender slack pushes glyphs upward without `text-box`). */
+  font-family: var(--font-sans);
+  font-size: var(--type-11);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--ink-muted);
+  border: none;
+  border-right: 1px solid rgb(var(--paper-edge) / 0.2);
+  cursor: pointer;
+  transition: background 80ms ease, color 80ms ease;
+}
+.suite-seg button:last-child { border-right: none; }
+.suite-seg button:hover { color: rgb(var(--paper-edge)); background: rgb(var(--paper-edge) / 0.04); }
+.suite-seg button.is-active {
+  background: rgb(var(--paper-edge));
+  /* Themed cream: inverts with the ink background in dark mode. */
+  color: rgb(var(--paper-cream));
+}
+
+/* =============================================================
+   .placard — museum-style numbered placard
+   Use: <a class="placard" href="...">
+          <span class="placard-num">01</span>
+          <span class="placard-title">Math Bingo</span>
+          <span class="placard-sub">live caller for problem-set practice</span>
+          <span class="placard-arrow">&rarr;</span>
+        </a>
+   ============================================================= */
+
+.placard {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    "num title  arrow"
+    "num sub    arrow";
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  align-items: center;
+
+  background: rgb(var(--paper-cream));
+  color: rgb(var(--paper-edge));
+  border: 1px solid rgb(var(--paper-edge) / 0.18);
+  border-radius: var(--radius);
+  padding: var(--space-4) var(--space-5);
+  text-decoration: none;
+  box-shadow: var(--shadow-paper);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.placard:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+  text-decoration: none;
+}
+
+.placard.is-disabled {
+  pointer-events: none;
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+.placard-num {
+  grid-area: num;
+  font-family: var(--font-slab);
+  font-size: var(--type-34);
+  font-weight: 700;
+  color: rgb(var(--paper-edge) / 0.4);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  min-width: 1.6em;
+  text-align: right;
+}
+
+.placard-title {
+  grid-area: title;
+  font-family: var(--font-slab);
+  font-size: var(--type-22);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+.placard-sub {
+  grid-area: sub;
+  font-style: italic;
+  font-size: var(--type-13);
+  color: var(--ink-muted);
+}
+
+.placard-arrow {
+  grid-area: arrow;
+  font-size: var(--type-22);
+  color: rgb(var(--accent-blue));
+  font-weight: 700;
+}
+
+/* =============================================================
+   .sticky-note — yellow Post-it
+   Slight rotation, subtle shadow, slab type at small size.
+   Use a modifier class to vary tilt:
+     .sticky-note            (default, ~-2deg)
+     .sticky-note.is-tilt-r  (~+3deg)
+     .sticky-note.is-flat    (no rotation)
+   ============================================================= */
+
+.sticky-note {
+  display: inline-block;
+  background: rgb(var(--accent-yellow));
+  color: rgb(var(--paper-edge));
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-slab);
+  font-size: var(--type-13);
+  line-height: 1.35;
+  box-shadow: var(--shadow-paper);
+  transform: rotate(-2deg);
+  border-radius: var(--radius-tight);
+  max-width: 22em;
+}
+
+.sticky-note.is-tilt-r { transform: rotate(3deg); }
+.sticky-note.is-flat   { transform: rotate(0deg); }
+
+/* =============================================================
+   .print-paper — cream paper card with drop shadow
+   ============================================================= */
+
+.print-paper {
+  background: rgb(var(--paper-cream));
+  color: rgb(var(--paper-edge));
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-paper);
+  border: 1px solid rgb(var(--paper-edge) / 0.08);
+}
+
+.print-paper.is-tilted { transform: rotate(-0.6deg); }
+
+/* =============================================================
+   .desk-button — primary button
+   ============================================================= */
+
+.desk-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-slab);
+  font-size: var(--type-13);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: var(--space-2) var(--space-4);
+  background: rgb(var(--accent-blue));
+  color: rgb(var(--paper-on-wood));
+  border: 1px solid rgb(var(--accent-blue));
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 80ms ease, background 80ms ease;
+}
+
+.desk-button:hover  { background: rgb(var(--accent-blue) / 0.92); }
+.desk-button:active { transform: translateY(1px); }
+.desk-button:focus-visible {
+  outline: 2px solid rgb(var(--accent-blue) / 0.5);
+  outline-offset: 2px;
+}
+
+.desk-button.is-ghost {
+  background: transparent;
+  color: rgb(var(--paper-edge));
+  border-color: rgb(var(--paper-edge) / 0.4);
+}
+.desk-button.is-ghost:hover { background: rgb(var(--paper-edge) / 0.06); }
+
+/* =============================================================
+   .tag — small all-caps letterspaced label
+   ============================================================= */
+
+.tag {
+  display: inline-block;
+  font-family: var(--font-slab);
+  font-size: var(--type-11);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px var(--space-2);
+  background: rgb(var(--paper-edge) / 0.08);
+  color: rgb(var(--paper-edge));
+  border-radius: var(--radius-tight);
+  vertical-align: middle;
+}
+
+.tag.is-blue {
+  background: rgb(var(--accent-blue) / 0.14);
+  color: rgb(var(--accent-blue));
+}
+
+/* =============================================================
+   .off-register — riso-style misregistered text
+   Layered text-shadow simulates an off-register second-color print.
+   Use sparingly, on display headings only.
+   ============================================================= */
+
+.off-register {
+  color: rgb(var(--paper-edge));
+  text-shadow:
+    1.5px 1.5px 0 rgb(var(--accent-blue) / 0.85);
+  letter-spacing: 0.005em;
+}
+
+/* =============================================================
+   Utilities
+   ============================================================= */
+
+.cream-bg { background: rgb(var(--paper-cream)); }
+.ink      { color: rgb(var(--paper-edge)); }
+.muted    { color: var(--ink-muted); }
+.center   { text-align: center; }
+
+/* visually hidden but available to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+
+/* =============================================================
+   [hidden] always wins.
+   The UA's `[hidden] { display: none }` loses to any authored
+   `display: flex/grid/…` on the same element — which has bitten us
+   repeatedly (overlays and cards staying on screen with hidden set).
+   In this codebase `hidden` always means GONE, so make it absolute.
+   ============================================================= */
+[hidden] { display: none !important; }
+
+/* =============================================================
+   .class-grid / .class-card — the suite's class-select pattern
+   (rendered by shared/components/class-card-grid.js). Paper cards
+   on the wood desk: teacher chrome, deliberately world-neutral.
+   With the marblePool option each card shows the roster as glass
+   marbles — the class IS its marbles, and the preview matches what
+   the pickers animate.
+   ============================================================= */
+
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+}
+.class-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: rgb(var(--paper-cream));
+  color: rgb(var(--paper-edge));
+  border: 1px solid rgb(var(--paper-edge) / 0.18);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-slab);
+  box-shadow: var(--shadow-paper);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+.class-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-lift);
+}
+.class-card:focus-visible {
+  outline: 2px solid rgb(var(--accent-blue) / 0.5);
+  outline-offset: 2px;
+}
+.class-card-name {
+  font-size: var(--type-17);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+/* Marble-pool preview window — fixed light paper (a physical object;
+   doesn't theme), same surface the pickers race/sort on. */
+.class-card-marbles {
+  display: block;
+  width: 100%;
+  background: rgb(246 238 216);
+  border: 1px solid rgb(var(--paper-edge) / 0.15);
+  border-radius: var(--radius-tight);
+}
+.class-card-meta {
+  font-size: var(--type-13);
+  color: var(--ink-muted);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.class-card-actions {
+  margin-top: var(--space-1);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.class-card-actions button {
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font: 700 var(--type-11) var(--font-slab);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: var(--radius-tight);
+}
+.class-card-actions button:hover {
+  background: rgb(var(--paper-edge) / 0.06);
+  color: rgb(var(--paper-edge));
+}
+.class-card-actions button.is-danger:hover {
+  color: #b71c1c;
+}
+
+/* =============================================================
+   Borderless fullscreen — suite standard.
+   In fullscreen every page sheds its chrome: the topstrip collapses
+   to zero height and the only surviving control is the floating
+   minimize button, fixed top-right. (Projector purity — students
+   never see the plumbing.) Tools toggle body.is-fullscreen from
+   their fullscreenchange handler. The seating chart has its own
+   React shell and is unaffected. Per-tool CSS may recolor
+   #btn-fullscreen for dark worlds; nothing else should override.
+   ============================================================= */
+
+body.is-fullscreen .suite-topstrip {
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  height: 0;
+  overflow: visible;
+}
+body.is-fullscreen .suite-breadcrumb { display: none; }
+body.is-fullscreen .suite-topstrip-actions > *:not(#btn-fullscreen) { display: none; }
+body.is-fullscreen .suite-topstrip-actions {
+  position: fixed;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 100;
+  padding: 0;
+}
+
+/* =============================================================
+   Responsive type — keep the suite legible at projector & phone widths
+   ============================================================= */
+
+@media (max-width: 480px) {
+  body { font-size: var(--type-17); }
+  h1   { font-size: var(--type-22); }
+  h2   { font-size: var(--type-17); }
+  .placard { padding: var(--space-3) var(--space-4); column-gap: var(--space-3); }
+  .placard-num { font-size: var(--type-22); }
+  .placard-title { font-size: var(--type-17); }
+}
+
+@media (min-width: 1280px) {
+  h1 { font-size: 44px; }
+}
+
+/* respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .placard, .desk-button { transition: none; }
+}
+
+/* =============================================================
+   TEXTURE SLOTS (shared/textures.js + assets/textures/)
+   When a slot is enabled the <html> element carries .tex-<slot-id>
+   and the CSS var --tex-<slot-id>. These rules layer the hand-drawn
+   art over the procedural look above; with the slot off the class is
+   absent and nothing here applies. Manifest: assets/textures/README.md
+   ============================================================= */
+html.tex-home-desk-wood .wood-bg {
+  /* 1024² tile drawn @2x → displayed at 512px. */
+  background-image: var(--tex-home-desk-wood);
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  background-blend-mode: normal;
+}
+html.tex-home-placard-paper .placard {
+  background-image: var(--tex-home-placard-paper);
+  background-size: 256px 256px;
+  background-repeat: repeat;
+}
