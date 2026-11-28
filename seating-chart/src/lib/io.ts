@@ -1,8 +1,8 @@
 // Import / export glue for the seating chart.
 //
-// The suite-wide export lives in /shared/storage.js and produces a single
-// JSON file containing every tool's data (bingo settings, seating-chart
-// classes, preferences, rosters, call counts).
+// The export lives in /shared/storage.js and produces a single JSON file of
+// everything in this site's storage. The old suite wrote the same format
+// with every tool's data in it; importing takes only this site's part.
 //
 // We continue to support a SECOND format here: pre-suite seating-chart-only
 // exports (`{ classes, activeClassId, schemaVersion }`). Users may have
@@ -47,12 +47,13 @@ export async function readStateFromFile(
   mode: "replace" | "merge" = "replace",
 ): Promise<ParsedImport> {
   const text = await file.text();
-  const data = JSON.parse(text) as unknown;
-
-  if (!data || typeof data !== "object") {
-    throw new Error("File is not a JSON object");
+  let data: unknown = null;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // Not JSON: no format below matches, so it ends at the same error.
   }
-  const obj = data as Record<string, unknown>;
+  const obj = (data && typeof data === "object" ? data : {}) as Record<string, unknown>;
 
   // ── Format A: full classroom export (this site's, or the old suite's) ──
   if (obj.format === SUITE_FORMAT_ID) {
@@ -63,9 +64,29 @@ export async function readStateFromFile(
         `Imported file is suite v${incomingVersion}; this app is v1. Some fields may be ignored.`,
       );
     }
-    // Apply via the shared module — this writes preferences, rosters,
-    // tools.bingo, tools["seating-chart"], etc. into one place.
-    sharedStorage.importClassroom(obj, mode);
+    // Take only this site's part of the file. A backup from the old suite
+    // also carries the other tools' data (Bingo sets, call counts), which
+    // belongs to their own sites. A file with no seating chart in it is
+    // refused: replacing with it would wipe this site and restore nothing.
+    const fileData = (obj.data ?? {}) as Record<string, unknown>;
+    const tools = fileData.tools as Record<string, unknown> | null | undefined;
+    const seating = tools?.["seating-chart"] as
+      | { state?: { classes?: unknown }; classes?: unknown }
+      | undefined;
+    if (!Array.isArray(seating?.state?.classes ?? seating?.classes)) {
+      throw new Error("That backup has no seating chart in it. Nothing was changed.");
+    }
+    sharedStorage.importClassroom(
+      {
+        ...obj,
+        data: {
+          preferences: fileData.preferences,
+          rosters: fileData.rosters,
+          tools: { "seating-chart": seating },
+        },
+      },
+      mode,
+    );
     return { applied: true, warnings };
   }
 
@@ -86,7 +107,5 @@ export async function readStateFromFile(
     return { state, warnings };
   }
 
-  throw new Error(
-    "Unrecognized file format. Expected a classroom export file or a legacy seating-chart export.",
-  );
+  throw new Error("That file is not a backup. Nothing was changed.");
 }

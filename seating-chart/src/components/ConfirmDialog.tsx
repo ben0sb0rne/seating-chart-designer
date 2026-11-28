@@ -7,10 +7,11 @@ import Icon from "@/components/Icon";
  * seating chart. Mirrors TextInputDialog's ergonomics: title / description /
  * configurable button labels / Esc cancels (Radix default) / Enter confirms.
  *
- * The cancel button is autofocused intentionally — destructive prompts should
- * default to "no", so a casual Enter without reading the dialog cancels
- * instead of confirming. Use `danger` to swap the confirm button to the red
- * btn-danger style for delete-style flows.
+ * The cancel button is autofocused, but Enter confirms from anywhere in the
+ * dialog, focus or not. That suits prompts the app's undo can reverse. For
+ * one that cannot be undone, pass `confirmOnEnter={false}`: Enter then only
+ * presses the focused button, which starts on Cancel. Use `danger` to swap
+ * the confirm button to the red btn-danger style for delete-style flows.
  */
 interface Props {
   open: boolean;
@@ -23,6 +24,8 @@ interface Props {
   cancelLabel?: string;
   /** Render the confirm button as the red danger style. */
   danger?: boolean;
+  /** Enter confirms from anywhere in the dialog. Defaults to true. */
+  confirmOnEnter?: boolean;
   onConfirm: () => void;
 }
 
@@ -34,6 +37,7 @@ export default function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   danger = false,
+  confirmOnEnter = true,
   onConfirm,
 }: Props) {
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -58,7 +62,7 @@ export default function ConfirmDialog({
         <Dialog.Content
           className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded bg-paper p-5 shadow-lift focus:outline-none"
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (confirmOnEnter && e.key === "Enter") {
               e.preventDefault();
               handleConfirm();
             }

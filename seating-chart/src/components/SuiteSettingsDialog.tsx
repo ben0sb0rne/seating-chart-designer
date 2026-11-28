@@ -1,6 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { cn } from "@/lib/cn";
+import { exportStateToFile, readStateFromFile } from "@/lib/io";
+import { useAppStore } from "@/store/appStore";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import Icon from "@/components/Icon";
 import {
   getPreference,
@@ -22,19 +25,41 @@ const THEME_OPTIONS: SuiteTheme[] = ["auto", "light", "dark"];
  * shared/settings.js dialog used by the homepage / about / bingo, just rendered
  * via Radix so it gets proper focus management and keyboard handling.
  *
- * Shows Appearance + Sound. The Data section (export / import) is not here
- * because the seating chart's existing TopbarMenu already has it AND supports
- * the legacy seating-chart-only file format that the shared module doesn't.
+ * Shows Appearance, Sound and Data. Data is the backup file: export it, or
+ * import one (this site's, the old suite's, or a legacy seating-chart-only
+ * file; lib/io.ts reads all three).
  */
 export default function SuiteSettingsDialog({ open, onOpenChange }: Props) {
   const [theme, setLocalTheme] = useState<SuiteTheme>(() => getTheme() as SuiteTheme);
   const [muted, setMuted] = useState<boolean>(() => !!getPreference("soundMuted", false));
   const [volume, setVolume] = useState<number>(() => getPreference("soundVolume", 0.6) as number);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [importError, setImportError] = useState<string | null>(null);
+  const replaceState = useAppStore((s) => s.replaceState);
+
+  async function importBackup(file: File) {
+    try {
+      const result = await readStateFromFile(file);
+      // A legacy file comes back as state to apply. The full format has
+      // already been written to storage underneath the live store, so the
+      // page has to reload before anything saves over it.
+      // shortcut: legacy-file notes (result.warnings) are dropped, show them if such files turn up
+      if (result.state) replaceState(result.state);
+      // Land on the home screen: the class or room on screen may be gone.
+      // replaceState changes the address without waking the router.
+      window.history.replaceState(null, "", "#/");
+      window.location.reload();
+    } catch (err) {
+      setImportError(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   // Re-sync from storage whenever the dialog opens (in case theme was changed
   // elsewhere — bingo's settings overlay, another tab, etc.).
   useEffect(() => {
     if (!open) return;
+    setImportError(null);
     setLocalTheme(getTheme() as SuiteTheme);
     setMuted(!!getPreference("soundMuted", false));
     setVolume(getPreference("soundVolume", 0.6) as number);
@@ -139,11 +164,70 @@ export default function SuiteSettingsDialog({ open, onOpenChange }: Props) {
               </div>
             </section>
 
-            <p className="mt-4 text-[11px] text-ink-muted">
-              Theme persists across all tools. Use Import / Export in the
-              top-right menu for classroom data.
-            </p>
+            {/* DATA */}
+            <section className="mb-2 mt-5">
+              <h3 className="mb-2 text-[11px] font-bold uppercase tracking-widest text-ink-muted">
+                Data
+              </h3>
+              <p className="mb-3 text-xs text-ink-muted">
+                Your classes and rooms are kept in this browser only. Export a backup file to
+                keep a copy, or to move them to another computer.
+              </p>
+              <div className="flex gap-2">
+                <button type="button" className="btn-secondary" onClick={() => exportStateToFile()}>
+                  Export backup
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => fileInput.current?.click()}
+                >
+                  Import backup…
+                </button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="application/json,.json"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = ""; // so picking the same file again still fires
+                    if (!file) return;
+                    setImportError(null);
+                    setPendingFile(file);
+                  }}
+                />
+              </div>
+              {/* Its own background, like the designer's banners, so it reads
+                  the same in light and dark. */}
+              {importError && (
+                <p
+                  className="mt-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900"
+                  role="alert"
+                >
+                  {importError}
+                </p>
+              )}
+            </section>
           </div>
+
+          <ConfirmDialog
+            open={pendingFile !== null}
+            onOpenChange={(o) => {
+              if (!o) setPendingFile(null);
+            }}
+            title="Replace everything with this backup?"
+            description={
+              `"${pendingFile?.name}" will replace every class, room and saved arrangement ` +
+              "in this browser. This cannot be undone."
+            }
+            confirmLabel="Replace"
+            danger
+            confirmOnEnter={false} // no undo survives the reload, so a stray Enter must not replace
+            onConfirm={() => {
+              if (pendingFile) void importBackup(pendingFile);
+            }}
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
