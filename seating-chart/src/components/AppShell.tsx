@@ -78,9 +78,8 @@ export default function AppShell() {
           and paper-cream on class-editor routes (driven by body.app-view). */}
       <header className="suite-topstrip">
         <nav className="suite-breadcrumb" aria-label="Breadcrumb">
-          {/* SITE-NAME: placeholder until the site is named. */}
-          <Link to="/" className="crumb-home" title="Seating Chart home">
-            <span>Seating Chart</span>
+          <Link to="/" className="crumb-home" title="Seating Chart Designer home">
+            <span>Seating Chart Designer</span>
           </Link>
           {!isIndexRoute && (
             <Link to="/" title="Back to the seating chart home">
